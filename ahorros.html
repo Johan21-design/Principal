@@ -1,22 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ahorros - Master Finance</title>
-    <link rel="stylesheet" href="Estilos/ahorros.css">
-</head>
-<body class="mf-body">
-    <header class="mf-header">
-        <div class="mf-header-left">
-            <a href="pag.principal.html" class="mf-brand">
-                <img class="mf-logo" src="Estilos/logo_master_finance.png" alt="Logo Master Finance">
-                <span class="mf-brand-title">Master Finance</span>
-            </a>
-            <span class="mf-page-badge">Ahorros</span>
-        </div>
-=======
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -121,7 +106,9 @@ h3 {
 
 .progreso {
     height: 100%;
+    width: 45%;
     background: #ed1c24;
+    transition: width 0.3s;
 }
 
 input {
@@ -184,6 +171,10 @@ button:hover {
     header {
         padding: 18px 5%;
     }
+
+    .movimiento {
+        flex-wrap: wrap;
+    }
 }
 </style>
 </head>
@@ -191,260 +182,115 @@ button:hover {
 <body>
 
 <header>
+
     <div class="logo">
         <img src="Estilos/logo_master_finance.png" alt="Logo">
         <h2>MASTER <span>FINANCE</span></h2>
     </div>
 
     <a href="pag.principal.html">Volver</a>
+
 </header>
 
 <main>
 
-<h1>Mis ahorros</h1>
-<p class="descripcion">
-    Organiza tu dinero y controla tus ahorros.
-</p>
+    <h1>Mis ahorros</h1>
 
-<section class="saldo">
-    <p>Total de dinero ahorrado</p>
-
-    <h2>
-        $<?php echo number_format($total, 0, ',', '.'); ?>
-    </h2>
-</section>
-
-<section class="meta">
-
-    <h3>Mi meta de ahorro</h3>
-
-    <p>
-        Meta:
-        <strong>
-            $<?php echo number_format($meta, 0, ',', '.'); ?>
-        </strong>
+    <p class="descripcion">
+        Organiza tu dinero y controla tus ahorros.
     </p>
 
-    <div class="barra">
-        <div class="progreso"
-             style="width: <?php echo $porcentaje; ?>%">
+    <!-- Saldo total -->
+
+    <section class="saldo">
+
+        <p>Total de dinero ahorrado</p>
+
+        <h2>$0</h2>
+
+    </section>
+
+    <!-- Meta de ahorro -->
+
+    <section class="meta">
+
+        <h3>Mi meta de ahorro</h3>
+
+        <p>
+            Meta:
+            <strong>$1.000.000</strong>
+        </p>
+
+        <div class="barra">
+            <div class="progreso"></div>
         </div>
-    </div>
 
-    <p>
-        <?php echo round($porcentaje); ?>% completado
-    </p>
+        <p>45% completado</p>
 
-    <form method="POST">
+        <form>
 
-        <input type="number"
-               name="nuevaMeta"
-               placeholder="Escribe tu meta de ahorro"
-               min="1"
-               step="0.01"
-               required>
+            <input
+                type="number"
+                name="nuevaMeta"
+                placeholder="Escribe tu meta de ahorro"
+                min="1"
+                step="0.01"
+                required
+            >
 
-        <button type="submit" name="guardar_meta">
-            Guardar meta
-        </button>
+            <button type="submit">
+                Guardar meta
+            </button>
 
-    </form>
+        </form>
 
-</section>
+    </section>
 
-<section class="formulario">
+    <!-- Registrar ahorro -->
 
-    <h3>Registrar ahorro</h3>
+    <section class="formulario">
 
-    <form method="POST">
+        <h3>Registrar ahorro</h3>
 
-        <input type="number"
-               name="cantidad"
-               placeholder="Cantidad que deseas ahorrar"
-               min="0.01"
-               step="0.01"
-               required>
+        <form>
 
-        <input type="text"
-               name="concepto"
-               placeholder="Descripción del ahorro"
-               required>
+            <input
+                type="number"
+                name="cantidad"
+                placeholder="Cantidad que deseas ahorrar"
+                min="0.01"
+                step="0.01"
+                required
+            >
 
-        <button type="submit" name="registrar">
-            Agregar ahorro
-        </button>
+            <input
+                type="text"
+                name="concepto"
+                placeholder="Descripción del ahorro"
+                required
+            >
 
-    </form>
+            <button type="submit">
+                Agregar ahorro
+            </button>
 
-</section>
+        </form>
 
-<section class="historial">
+    </section>
 
-    <h3>Historial de ahorros</h3>
+    <!-- Historial -->
 
-    <?php if ($historial->num_rows > 0): ?>
+    <section class="historial">
 
-        <?php while ($ahorro = $historial->fetch_assoc()): ?>
-
-            <div class="movimiento">
-
-                <div>
-                    <strong>
-                        <?php echo htmlspecialchars($ahorro['concepto']); ?>
-                    </strong>
-
-                    <p style="color:#888; font-size:12px;">
-                        <?php echo htmlspecialchars($ahorro['fecha']); ?>
-                    </p>
-                </div>
-
-                <div>
-                    <strong class="cantidad">
-                        +$<?php echo number_format(
-                            $ahorro['cantidad'], 0, ',', '.'
-                        ); ?>
-                    </strong>
-
-                    <br>
-
-                    <a class="eliminar"
-                       href="ahorros.php?eliminar=<?php echo $ahorro['id_ahorro']; ?>"
-                       onclick="return confirm('¿Eliminar este ahorro?')">
-                       Eliminar
-                    </a>
-                </div>
-
-            </div>
-
-        <?php endwhile; ?>
-
-    <?php else: ?>
+        <h3>Historial de ahorros</h3>
 
         <p class="vacio">
             Todavía no tienes ahorros registrados.
         </p>
 
-    <?php endif; ?>
-
-</section>
+    </section>
 
 </main>
 
-</body>
-</html>
-
-<?php
-$stmt->close();
-$conexion->close();
-?>
->>>>>>> origin/Elvis
-
-        <div class="mf-user-area">
-            <div class="mf-user-info">
-                <span>Nombre</span>
-                <img src="Estilos/user-icon.png" alt="Usuario">
-            </div>
-            <ul class="mf-nav-links">
-                <li><a href="perfil.html">Perfil</a></li>
-                <li><a href="index.html">Cerrar Sesión</a></li>
-            </ul>
-        </div>
-    </header>
-
-    <<<<<<< HEAD    
- <header>
- <div class="logo">
- <img src="Estilos/logo_master_finance.png" alt="Logo">
- <h2>MASTER <span>FINANCE</span></h2>
- </div>
-=======
-    <div class="mf-layout">
-        <aside class="mf-sidebar">
-            <ul>
-                <li><a href="pag.principal.html">Inicio</a></li>
-                <li><a href="ingresos.html">Ingresos</a></li>
-                <li><a href="gastos.html">Gastos</a></li>
-                <li><a href="ahorros.html" class="active">Ahorros</a></li>
-                <li><a href="metas.html">Metas</a></li>
-                <li><a href="presupuesto.html">Presupuesto</a></li>
-            </ul>
->>>>>>> bbf5e48 (Actualizacion de Master Finance)
-
-            <div class="mf-balance-box">
-                <label for="total-ahorrado">Total Ahorrado:</label>
-                <input type="text" id="total-ahorrado" name="total-ahorrado" value="$0.00" readonly>
-            </div>
-
-            <div style="margin-top: 14px;">
-                <a href="pag.principal.html" class="mf-btn mf-btn-outline mf-btn-full">← Volver a Página Principal</a>
-            </div>
-        </aside>
-
-        <main class="mf-content">
-            <div class="mf-top-bar">
-                <h1>Ahorros</h1>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <a href="pag.principal.html" class="mf-btn mf-btn-outline">Página Principal</a>
-                    <a href="#form-ahorro" class="mf-btn mf-btn-primary">Ahorrar</a>
-                </div>
-            </div>
-
-            <div class="mf-grid-2">
-                <section id="form-ahorro" class="mf-card">
-                    <h2>Registrar Movimiento de Ahorro</h2>
-                    <form action="php/guardar_ahorro.php" method="POST">
-                        <div class="mf-form-group">
-                            <label for="tipoMovimiento">Tipo de movimiento *</label>
-                            <select id="tipoMovimiento" name="tipoMovimiento" class="mf-select" required>
-                                <option value="ingreso">Ingreso al ahorro (+)</option>
-                                <option value="retiro">Saco del ahorro (-)</option>
-                            </select>
-                        </div>
-
-                        <div class="mf-form-group">
-                            <label for="ahorMonto">Monto ($) *</label>
-                            <input type="number" id="ahorMonto" name="ahorMonto" class="mf-input" placeholder="$100" min="1" required>
-                        </div>
-
-                        <div class="mf-form-group">
-                            <label for="ahorFecha">Fecha *</label>
-                            <input type="date" id="ahorFecha" name="ahorFecha" class="mf-input" required>
-                        </div>
-
-                        <button type="submit" class="mf-btn mf-btn-primary mf-btn-full">Ahorrar</button>
-                    </form>
-                </section>
-
-                <section class="mf-card">
-                    <div class="mf-card-header">
-                        <h2>Historial</h2>
-                        <button type="button" class="mf-btn mf-btn-outline">Mostrar Historial</button>
-                    </div>
-
-                    <table class="mf-table">
-                        <thead>
-                            <tr>
-                                <th>Movimiento</th>
-                                <th>Fecha</th>
-                                <th>Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Saco del ahorro</td>
-                                <td>15/09/2026</td>
-                                <td class="mf-amount-minus">-$100</td>
-                            </tr>
-                            <tr>
-                                <td>Ingreso al ahorro</td>
-                                <td>12/09/2026</td>
-                                <td class="mf-amount-plus">$100</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-        </main>
-    </div>
 </body>
 </html>

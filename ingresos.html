@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Mis ingresos | Master Finance</title>
 
     <style>
@@ -109,8 +111,43 @@
             background: #c9151c;
         }
 
-        .historial p {
-            color: #aaa;
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .registro {
+            padding: 15px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .registro h3 {
+            color: #ed1c24;
+            margin-bottom: 8px;
+        }
+
+        .registro p {
+            color: #ddd;
+            margin-bottom: 5px;
+        }
+
+        .mensaje {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .exito {
+            display: block;
+            background: #18351e;
+            color: #8af59a;
+        }
+
+        .error {
+            display: block;
+            background: #451515;
+            color: #ffaaaa;
         }
 
         footer {
@@ -125,60 +162,191 @@
 
 <body>
 
-    <header>
-        <img src="Estilos/logo_master_finance.png" alt="Master Finance">
-        <a href="pag.principal.html">Inicio</a>
-    </header>
+<header>
+    <img src="Estilos/logo_master_finance.png" alt="Master Finance">
+    <a href="pag.principal.html">Inicio</a>
+</header>
 
-    <main class="contenedor">
+<main class="contenedor">
 
-        <h1>Mis ingresos</h1>
+    <h1>Mis ingresos</h1>
 
-        <section class="total">
-            <h2>Total de ingresos</h2>
-            <p>$0</p>
-        </section>
+    <div id="mensaje" class="mensaje"></div>
 
-        <section class="formulario">
-            <h2>Registrar ingreso</h2>
+    <section class="total">
+        <h2>Total de ingresos</h2>
+        <p id="total">$0</p>
+    </section>
 
-            <form action="#" method="post">
+    <section class="formulario">
 
-                <label for="cantidad">Cantidad</label>
-                <input
-                    type="number"
-                    id="cantidad"
-                    name="cantidad"
-                    placeholder="Ingresa la cantidad"
-                    min="1"
-                    step="0.01"
-                    required
-                >
+        <h2>Registrar ingreso</h2>
 
-                <label for="tipo">Tipo de ingreso</label>
-                <select id="tipo" name="tipo" required>
-                    <option value="">Selecciona una categoría</option>
-                    <option value="Salario">Salario</option>
-                    <option value="Ingreso extra">Ingreso extra</option>
-                </select>
+        <form id="formularioIngresos">
 
-                <button type="submit">Agregar ingreso</button>
+            <label for="cantidad">Cantidad</label>
 
-            </form>
-        </section>
+            <input
+                type="number"
+                id="cantidad"
+                name="cantidad"
+                placeholder="Ingresa la cantidad"
+                min="1"
+                step="0.01"
+                required
+            >
 
-        <section class="historial">
-            <h2>Historial de ingresos</h2>
-            <p>Todavía no tienes ingresos registrados.</p>
-        </section>
+            <label for="tipo">Tipo de ingreso</label>
 
-    </main>
+            <select id="tipo" name="tipo" required>
+                <option value="">Selecciona una categoría</option>
+                <option value="Salario">Salario</option>
+                <option value="Ingreso extra">Ingreso extra</option>
+            </select>
 
-    <footer>
-        Organiza, ahorra, crece y alcanza tus metas.
-        <br><br>
-        © 2026 Master Finance
-    </footer>
+            <button type="submit" id="botonGuardar">
+                Agregar ingreso
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="historial">
+
+        <h2>Historial de ingresos</h2>
+
+        <div id="listaIngresos">
+            <p>Cargando ingresos...</p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Organiza, ahorra, crece y alcanza tus metas.
+    <br><br>
+    © 2026 Master Finance
+</footer>
+
+<script>
+
+const formulario = document.getElementById("formularioIngresos");
+const listaIngresos = document.getElementById("listaIngresos");
+const total = document.getElementById("total");
+const mensaje = document.getElementById("mensaje");
+const botonGuardar = document.getElementById("botonGuardar");
+
+const API = "php/guardar_ingreso.php";
+
+function mostrarMensaje(texto, tipo) {
+    mensaje.textContent = texto;
+    mensaje.className = "mensaje " + tipo;
+}
+
+function formatoDinero(valor) {
+    return "$" + Number(valor).toLocaleString("es-CO", {
+        maximumFractionDigits: 2
+    });
+}
+
+// Consultar total e historial
+async function cargarIngresos() {
+
+    try {
+
+        const respuesta = await fetch(API);
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || !datos.success) {
+            throw new Error(datos.message || "No se pudieron cargar los ingresos.");
+        }
+
+        total.textContent = formatoDinero(datos.total);
+
+        listaIngresos.innerHTML = "";
+
+        if (datos.ingresos.length === 0) {
+            listaIngresos.textContent = "Todavía no tienes ingresos registrados.";
+            return;
+        }
+
+        datos.ingresos.forEach(ingreso => {
+
+            const registro = document.createElement("div");
+            registro.className = "registro";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = ingreso.descripcion;
+
+            const cantidad = document.createElement("p");
+            cantidad.textContent = "Cantidad: " + formatoDinero(ingreso.monto);
+
+            const fecha = document.createElement("p");
+            fecha.textContent = "Fecha: " + ingreso.fecha;
+
+            registro.appendChild(titulo);
+            registro.appendChild(cantidad);
+            registro.appendChild(fecha);
+
+            listaIngresos.appendChild(registro);
+
+        });
+
+    } catch (error) {
+
+        listaIngresos.textContent = error.message;
+
+    }
+}
+
+// Registrar ingreso
+formulario.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    botonGuardar.disabled = true;
+    botonGuardar.textContent = "Guardando...";
+
+    const datos = new FormData(formulario);
+
+    try {
+
+        const respuesta = await fetch(API, {
+            method: "POST",
+            body: datos
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(resultado.message || "No se pudo guardar el ingreso.");
+        }
+
+        formulario.reset();
+
+        mostrarMensaje("¡Ingreso registrado correctamente!", "exito");
+
+        await cargarIngresos();
+
+    } catch (error) {
+
+        mostrarMensaje(error.message, "error");
+
+    } finally {
+
+        botonGuardar.disabled = false;
+        botonGuardar.textContent = "Agregar ingreso";
+
+    }
+
+});
+
+// Cargar al abrir la página
+cargarIngresos();
+
+</script>
 
 </body>
 </html>
